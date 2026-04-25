@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { BookOpen, FolderGit2, LayoutGrid } from 'lucide-react';
+import { Bot, FolderOpen, MessageSquarePlus, Settings, TrendingUp } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
@@ -8,33 +8,52 @@ import {
     Sidebar,
     SidebarContent,
     SidebarFooter,
+    SidebarGroup,
+    SidebarGroupLabel,
     SidebarHeader,
     SidebarMenu,
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { dashboard } from '@/routes';
+import { chat, newMethod } from '@/routes';
 import type { NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
     {
-        title: 'Dashboard',
-        href: dashboard(),
-        icon: LayoutGrid,
+        title: 'Chat Baru',
+        href: newMethod(),
+        icon: MessageSquarePlus,
+    },
+    {
+        title: 'Karyawan AI',
+        href: '#',
+        icon: Bot,
+    },
+    {
+        title: 'Insights',
+        href: '#',
+        icon: TrendingUp,
+    },
+    {
+        title: 'Berkas',
+        href: '#',
+        icon: FolderOpen,
+    },
+    {
+        title: 'Settings',
+        href: '#',
+        icon: Settings,
     },
 ];
 
 const footerNavItems: NavItem[] = [
-    {
-        title: 'Repository',
-        href: 'https://github.com/laravel/react-starter-kit',
-        icon: FolderGit2,
-    },
-    {
-        title: 'Documentation',
-        href: 'https://laravel.com/docs/starter-kits#react',
-        icon: BookOpen,
-    },
+    
+];
+
+const chatHistoryItems = [
+    { id: 1, title: 'Prioritas eksekusi 14 hari', href: '#' },
+    { id: 2, title: 'Audit onboarding funnel', href: '#' },
+    { id: 3, title: 'Strategi retention Q3', href: '#' },
 ];
 
 export function AppSidebar() {
@@ -44,7 +63,7 @@ export function AppSidebar() {
                 <SidebarMenu>
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" asChild>
-                            <Link href={dashboard()} prefetch>
+                            <Link href="/" prefetch>
                                 <AppLogo />
                             </Link>
                         </SidebarMenuButton>
@@ -54,6 +73,20 @@ export function AppSidebar() {
 
             <SidebarContent>
                 <NavMain items={mainNavItems} />
+                <SidebarGroup className="px-2 py-0">
+                    <SidebarGroupLabel>Riwayat Chat</SidebarGroupLabel>
+                    <SidebarMenu>
+                        {chatHistoryItems.map((item) => (
+                            <SidebarMenuItem key={item.id}>
+                                <SidebarMenuButton asChild tooltip={{ children: item.title }}>
+                                    <Link href={item.href}>
+                                        <span className="truncate">{item.title}</span>
+                                    </Link>
+                                </SidebarMenuButton>
+                            </SidebarMenuItem>
+                        ))}
+                    </SidebarMenu>
+                </SidebarGroup>
             </SidebarContent>
 
             <SidebarFooter>
