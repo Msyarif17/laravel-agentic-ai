@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Settings\AiController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
 use Illuminate\Support\Facades\Route;
@@ -21,4 +22,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('user-password.update');
 
     Route::inertia('settings/appearance', 'settings/appearance')->name('appearance.edit');
+
+    Route::get('settings/ai', [AiController::class, 'edit'])->name('settings.ai.edit');
+    Route::patch('settings/ai', [AiController::class, 'update'])->name('settings.ai.update');
+    Route::delete('settings/ai/key', [AiController::class, 'destroy'])->name('settings.ai.destroy');
 });

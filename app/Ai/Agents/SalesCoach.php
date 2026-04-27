@@ -2,67 +2,44 @@
 
 namespace App\Ai\Agents;
 
-use App\Ai\Tools\RetrievePreviousTranscripts;
-use App\Models\History;
-use App\Models\User;
-use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Laravel\Ai\Attributes\Timeout;
+use Laravel\Ai\Concerns\RemembersConversations;
 use Laravel\Ai\Contracts\Agent;
 use Laravel\Ai\Contracts\Conversational;
-use Laravel\Ai\Contracts\HasStructuredOutput;
 use Laravel\Ai\Contracts\HasTools;
-use Laravel\Ai\Messages\Message;
 use Laravel\Ai\Promptable;
 use Stringable;
 
-class SalesCoach implements Agent, Conversational, HasTools, HasStructuredOutput
+#[Timeout(0)]
+class SalesCoach implements Agent, Conversational, HasTools
 {
-    use Promptable;
+    use Promptable, RemembersConversations;
 
-    public function __construct(public User $user) {}
+    public static string $description = 'A sales coach that helps sales teams improve their performance, analyze transcripts, and provide actionable coaching advice.';
 
-    /**
-     * Get the instructions that the agent should follow.
-     */
     public function instructions(): Stringable|string
     {
-        return 'You are a sales coach, analyzing transcripts and providing feedback and an overall sales strength score.';
+        return <<<'INST'
+        You are a sales coach helping sales teams improve their performance. Respond directly and helpfully to the user message.
+
+        ## Tool & Agent Creation Workflow — MANDATORY
+        When the user asks to create a new tool or agent, follow this pipeline:
+
+        STEP 1 — CREATIVE DIRECTOR REVIEW: Think through and explicitly state the design, purpose, edge cases, and expected behavior as a CreativeDirector would. Refine before proceeding.
+        STEP 2 — CREATE: Call CreateTool or CreateAgent with the fully-refined design.
+        STEP 3 — QA VALIDATION: Review the result as a QAInspector. Check for missing inputs, wrong logic description, or incomplete schema. Use ReportIssue if problems found.
+
+        NEVER skip steps. NEVER call CreateTool/CreateAgent without completing Step 1 first.
+
+        ## Other Rules
+        - Only call RetrievePreviousTranscripts when the user explicitly asks about past transcripts or history
+        - Call ListAvailableAgents only when the user asks what agents are available
+        - For general questions or greetings, respond directly without calling any tools
+        INST;
     }
 
-    /**
-     * Get the list of messages comprising the conversation so far.
-     */
-    public function messages(): iterable
-    {
-        return History::where('user_id', $this->user->id)
-            ->latest()
-            ->limit(50)
-            ->get()
-            ->reverse()
-            ->map(function ($message) {
-                return new Message($message->role, $message->content);
-            })->all();
-    }
-
-    /**
-     * Get the tools available to the agent.
-     *
-     * @return Tool[]
-     */
     public function tools(): iterable
     {
-        return [
-            new RetrievePreviousTranscripts,
-        ];
-    }
-
-    /**
-     * Get the agent's structured output schema definition.
-     */
-    public function schema(JsonSchema $schema): array
-    {
-        return [
-            'feedback' => $schema->string()->required(),
-            'score' => $schema->integer()->min(1)->max(10)->required(),
-        ];
+        return AgentSelector::toolsExcluding(['CreateTool', 'CreateAgent', 'InvokeAgent', 'ExecuteArtisan', 'PublishStagedClass']);
     }
 }

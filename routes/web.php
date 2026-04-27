@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AgentController;
 use App\Http\Controllers\AiModelController;
 use App\Http\Controllers\ChatController;
 use Illuminate\Support\Facades\Route;
@@ -16,9 +17,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::put('/selected', [AiModelController::class, 'select'])->name('.select');
     });
 
+    Route::get('/agents', [AgentController::class, 'index'])->name('agents');
+
     Route::prefix('chat')->name('chat')->group(function () {
         Route::inertia('/', 'chat')->name('');
+        Route::get('/{uuid}', [ChatController::class, 'show'])->name('.show');
+        Route::post('/{uuid}/resume', [ChatController::class, 'resume'])->name('.resume');
         Route::post('/message', [ChatController::class, 'message'])->name('.message');
+        Route::delete('/all', [ChatController::class, 'destroyAll'])->name('.destroy-all');
+        Route::delete('/{uuid}', [ChatController::class, 'destroy'])->name('.destroy');
     });
 
     Route::inertia('new', 'new')->name('new');

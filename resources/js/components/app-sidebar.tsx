@@ -1,9 +1,10 @@
-import { Link } from '@inertiajs/react';
-import { Bot, FolderOpen, MessageSquarePlus, Settings, TrendingUp } from 'lucide-react';
+import { Link, router, usePage } from '@inertiajs/react';
+import { Bot, FolderOpen, MessageSquarePlus, Settings, Trash2, TrendingUp } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
+import { Button } from '@/components/ui/button';
 import {
     Sidebar,
     SidebarContent,
@@ -15,7 +16,10 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { chat, newMethod } from '@/routes';
+import { destroy as chatDestroy, destroyAll as chatDestroyAll } from '@/actions/App/Http/Controllers/ChatController';
+import { show as chatShow } from '@/routes/chat';
+import { agents as agentsRoute, newMethod } from '@/routes';
+import { edit as profileEdit } from '@/routes/profile';
 import type { NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
@@ -26,7 +30,7 @@ const mainNavItems: NavItem[] = [
     },
     {
         title: 'Karyawan AI',
-        href: '#',
+        href: agentsRoute().url,
         icon: Bot,
     },
     {
@@ -41,22 +45,15 @@ const mainNavItems: NavItem[] = [
     },
     {
         title: 'Settings',
-        href: '#',
+        href: profileEdit().url,
         icon: Settings,
     },
 ];
 
-const footerNavItems: NavItem[] = [
-    
-];
-
-const chatHistoryItems = [
-    { id: 1, title: 'Prioritas eksekusi 14 hari', href: '#' },
-    { id: 2, title: 'Audit onboarding funnel', href: '#' },
-    { id: 3, title: 'Strategi retention Q3', href: '#' },
-];
+const footerNavItems: NavItem[] = [];
 
 export function AppSidebar() {
+    const { chatHistory } = usePage<{ chatHistory: { id: string; title: string }[] }>().props;
     return (
         <Sidebar collapsible="icon" variant="inset">
             <SidebarHeader>
@@ -74,15 +71,33 @@ export function AppSidebar() {
             <SidebarContent>
                 <NavMain items={mainNavItems} />
                 <SidebarGroup className="px-2 py-0">
-                    <SidebarGroupLabel>Riwayat Chat</SidebarGroupLabel>
+                    <SidebarGroupLabel className="group/label flex items-center justify-between">
+                        <span>Riwayat Chat</span>
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            className="invisible group-hover/label:visible size-5 text-muted-foreground hover:text-destructive"
+                            onClick={() => router.delete(chatDestroyAll.url())}
+                        >
+                            <Trash2 className="size-3.5" />
+                        </Button>
+                    </SidebarGroupLabel>
                     <SidebarMenu>
-                        {chatHistoryItems.map((item) => (
-                            <SidebarMenuItem key={item.id}>
+                        {chatHistory.map((item) => (
+                            <SidebarMenuItem key={item.id} className="group/item relative">
                                 <SidebarMenuButton asChild tooltip={{ children: item.title }}>
-                                    <Link href={item.href}>
-                                        <span className="truncate">{item.title}</span>
+                                    <Link href={chatShow.url(item.id)}>
+                                        <span className="truncate flex-1">{item.title}</span>
                                     </Link>
                                 </SidebarMenuButton>
+                                <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    className="invisible group-hover/item:visible absolute right-2 top-1/2 -translate-y-1/2 size-6 text-muted-foreground hover:text-destructive"
+                                    onClick={(e) => { e.preventDefault(); router.delete(chatDestroy.url(item.id)); }}
+                                >
+                                    <Trash2 className="size-3.5" />
+                                </Button>
                             </SidebarMenuItem>
                         ))}
                     </SidebarMenu>

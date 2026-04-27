@@ -8,6 +8,7 @@ import { cn, toUrl } from '@/lib/utils';
 import { edit as editAppearance } from '@/routes/appearance';
 import { edit } from '@/routes/profile';
 import { edit as editSecurity } from '@/routes/security';
+import { edit as editAi } from '@/routes/settings/ai';
 import type { NavItem } from '@/types';
 
 const sidebarNavItems: NavItem[] = [
@@ -26,13 +27,18 @@ const sidebarNavItems: NavItem[] = [
         href: editAppearance(),
         icon: null,
     },
+    {
+        title: 'AI Configuration',
+        href: editAi(),
+        icon: null,
+    },
 ];
 
 export default function SettingsLayout({ children }: PropsWithChildren) {
     const { isCurrentOrParentUrl } = useCurrentUrl();
 
     return (
-        <div className="px-4 py-6">
+        <div className="px-4 py-6 h-full">
             <Heading
                 title="Settings"
                 description="Manage your profile and account settings"
